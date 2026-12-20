@@ -1785,7 +1785,7 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
           <img src="/bzh_emblem_transparent.png" alt="Banarasi Zari House" className="w-7 h-7 object-contain shrink-0" />
           <div className="min-w-0">
             <span className="text-[8.5px] tracking-[0.15em] uppercase text-brand-gold font-bold block truncate">Banarasi Zari House</span>
-            <p className="font-serif text-base font-light text-white">{tAdmin("Admin Console")}</p>
+            <p className="hidden sm:block font-serif text-base font-light text-white">{tAdmin("Admin Console")}</p>
           </div>
         </div>
         <div className="flex items-center gap-3.5">
