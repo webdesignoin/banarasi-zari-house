@@ -47,17 +47,17 @@ export default function AboutView({ setView }: AboutViewProps) {
   return (
     <>
       {/* ── HERO SECTION (PARALLAX + GLASSMORPHISM) ───────────────────────── */}
-      <section className="relative w-full h-[110vh] overflow-hidden flex items-center justify-center">
+      <section className="relative w-full min-h-[100svh] overflow-hidden flex items-center justify-center pt-20 pb-12 sm:pt-24 sm:pb-16">
         {/* Parallax Background */}
         <div 
-          className="absolute inset-0 w-full h-full bg-cover bg-center bg-fixed transform scale-105"
+          className="absolute inset-0 w-full h-full bg-cover bg-center md:bg-fixed transform scale-105"
           style={{ backgroundImage: `url("${varanasiGhatsImg}")` }}
         />
         {/* Funky Color Overlay */}
         <div className="absolute inset-0 bg-gradient-to-br from-[#5B0E2D]/80 via-[#D4A373]/50 to-[#2A0815]/90 mix-blend-multiply" />
         
         {/* Floating Hero Content */}
-        <div className="relative z-10 w-full max-w-5xl mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-8 items-center mt-20">
+        <div className="relative z-10 w-full max-w-5xl mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
           <div className="md:col-span-7 space-y-6 transform -rotate-2">
             <h1 className="text-7xl sm:text-9xl font-serif font-black text-[#FDFBF7] leading-[0.8] drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]">
               {t('about_title')}

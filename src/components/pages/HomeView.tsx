@@ -6,7 +6,6 @@
 import { ViewState, Saree, Collection } from "../../types";
 import { CUSTOM_ASSETS } from "../../data/sarees";
 import { ArrowRight, Gem, ShieldCheck, UserCheck, Play, Video, MessageSquare, Sparkles } from "lucide-react";
-import { useState, useRef, useEffect } from "react";
 import { useLanguage } from "../../context/LanguageContext";
 
 interface HomeViewProps {
@@ -29,32 +28,6 @@ export default function HomeView({
   const { language, t } = useLanguage();
   const bestsellers = sarees.filter((s) => s.isBestseller).slice(0, 4);
   const featured = sarees.filter((s) => s.isFeatured).slice(0, 3);
-  const heroSectionRef = useRef<HTMLElement>(null);
-  const heroContentRef = useRef<HTMLDivElement>(null);
-  const [showScrollIndicator, setShowScrollIndicator] = useState(true);
-
-  useEffect(() => {
-    const checkOverlap = () => {
-      const section = heroSectionRef.current;
-      const content = heroContentRef.current;
-      if (!section || !content) return;
-      const sectionRect = section.getBoundingClientRect();
-      const contentRect = content.getBoundingClientRect();
-      // Scroll indicator occupies ~104px from the bottom (bottom-8 + label + h-12 line)
-      const indicatorTop = sectionRect.bottom - 104;
-      setShowScrollIndicator(contentRect.bottom + 16 < indicatorTop);
-    };
-
-    checkOverlap();
-    const ro = new ResizeObserver(checkOverlap);
-    if (heroSectionRef.current) ro.observe(heroSectionRef.current);
-    if (heroContentRef.current) ro.observe(heroContentRef.current);
-    window.addEventListener("resize", checkOverlap);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", checkOverlap);
-    };
-  }, [language]);
   
   const handleSareeClick = (id: string) => {
     setSelectedSareeId(id);
@@ -72,14 +45,13 @@ export default function HomeView({
     <div className="bg-[#FDFBF7] overflow-hidden" id="home-view-container">
       
       {/* ── 1. Cinematic Hero with Scroll Parallax ──────────────────────── */}
-      <section ref={heroSectionRef} className="relative h-screen bg-[#1C050E] flex items-center justify-center overflow-hidden">
+      <section className="relative min-h-[100svh] bg-[#1C050E] flex flex-col items-center justify-center overflow-hidden pt-20 pb-5 sm:pt-24 sm:pb-8">
         {/* Parallax Background */}
         <div className="absolute inset-0 w-full h-full opacity-60">
           <img
             src={CUSTOM_ASSETS.hero}
             alt="Heritage Banarasi weave pure silk saree with gold Zari detailing"
-            className="w-full h-[120%] object-cover object-center animate-parallax-slow"
-            style={{ transform: "translateY(0)" }}
+            className="w-full h-full object-cover object-top animate-parallax-slow"
             referrerPolicy="no-referrer"
           />
         </div>
@@ -88,7 +60,8 @@ export default function HomeView({
         <div className="absolute inset-0 bg-gradient-to-t from-[#1C050E] via-[#1C050E]/40 to-[#1C050E]/20"></div>
 
         {/* Hero Content */}
-        <div ref={heroContentRef} className="relative z-10 text-center px-4 max-w-4xl mx-auto space-y-8 animate-fade-in mt-20">
+        <div className="relative z-10 flex-1 flex items-center justify-center w-full py-3 sm:py-6">
+          <div className="text-center px-4 max-w-4xl mx-auto space-y-5 sm:space-y-8 animate-fade-in">
           <span className="inline-block border border-brand-gold/30 text-brand-gold text-[9px] uppercase tracking-[0.3em] font-bold px-4 py-1.5 rounded-full backdrop-blur-md bg-[#1C050E]/50">
             {t("hero_badge")}
           </span>
@@ -109,14 +82,14 @@ export default function HomeView({
             {t("hero_desc")}
           </p>
           
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-6 pt-6">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 pt-3 sm:pt-6">
             <button
               onClick={() => {
                 setSelectedCategory(null);
                 setView("shop");
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
-              className="bg-brand-gold hover:bg-white text-brand-maroon text-[10px] tracking-widest uppercase px-10 py-5 font-bold transition-all duration-300 shadow-[0_0_40px_rgba(197,168,128,0.3)] flex items-center gap-3 w-full sm:w-auto justify-center"
+              className="bg-brand-gold hover:bg-white text-brand-maroon text-[10px] tracking-widest uppercase px-10 py-4 sm:py-5 font-bold transition-all duration-300 shadow-[0_0_40px_rgba(197,168,128,0.3)] flex items-center gap-3 w-full sm:w-auto justify-center"
             >
               {t("hero_btn_shop")} <ArrowRight className="w-4 h-4" />
             </button>
@@ -124,23 +97,22 @@ export default function HomeView({
               onClick={() => setView("collections")}
               className="group flex items-center gap-3 text-brand-ivory text-[10px] tracking-widest uppercase font-bold hover:text-brand-gold transition-colors"
             >
-              <span className="w-12 h-12 rounded-full border border-brand-gold/30 flex items-center justify-center group-hover:border-brand-gold transition-colors">
+              <span className="w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-brand-gold/30 flex items-center justify-center group-hover:border-brand-gold transition-colors">
                 <Play className="w-3 h-3 fill-brand-ivory group-hover:fill-brand-gold transition-colors ml-0.5" />
               </span>
               {t("hero_btn_parampara")}
             </button>
           </div>
+          </div>
         </div>
 
-        {/* Scroll Indicator — hidden automatically on devices/viewports where it would overlap hero content */}
-        {showScrollIndicator && (
-          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 animate-bounce-slow pointer-events-none">
-            <span className="text-[8px] uppercase tracking-[0.3em] text-brand-gold/60 font-bold">
-              {t("hero_scroll_discover")}
-            </span>
-            <div className="w-[1px] h-12 bg-gradient-to-b from-brand-gold to-transparent"></div>
-          </div>
-        )}
+        {/* Scroll Indicator — in normal flow so it stays visible on smaller devices without overlapping content */}
+        <div className="relative z-10 flex flex-col items-center gap-2 sm:gap-3 pt-3 animate-bounce-slow pointer-events-none shrink-0">
+          <span className="text-[8px] uppercase tracking-[0.3em] text-brand-gold/60 font-bold">
+            {t("hero_scroll_discover")}
+          </span>
+          <div className="w-[1px] h-7 sm:h-12 bg-gradient-to-b from-brand-gold to-transparent"></div>
+        </div>
       </section>
 
       {/* ── 2. Asymmetrical Bento Box Core Accents ──────────────────────── */}

@@ -141,7 +141,8 @@
 }
 
 @keyframes parallax-slow {
-  to { transform: translateY(15%); }
+  from { transform: translateY(0%); }
+  to { transform: translateY(-10%); }
 }
 
 /* Utility animation classes */
@@ -161,10 +162,16 @@
   animation: shimmer 2s infinite linear;
 }
 
-/* Scroll-driven Animations */
-.animate-parallax-slow {
-  animation: parallax-slow linear both;
-  animation-timeline: scroll(root block);
+/* Scroll-driven Animations — guarded so unsupported browsers don't snap to the `to` keyframe */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .animate-parallax-slow {
+      height: 112%;
+      animation: parallax-slow linear both;
+      animation-timeline: scroll(root block);
+      will-change: transform;
+    }
+  }
 }
 
 /* Product card hover effects */
@@ -224,16 +231,18 @@ main > * {
   }
 }
 
-.scroll-shrink-header {
-  animation: shrink-header auto linear both;
-  animation-timeline: scroll(block root);
-  animation-range: 0px 120px;
-}
+@supports (animation-timeline: scroll()) {
+  .scroll-shrink-header {
+    animation: shrink-header auto linear both;
+    animation-timeline: scroll(block root);
+    animation-range: 0px 120px;
+  }
 
-.scroll-shrink-logo {
-  animation: shrink-logo auto linear both;
-  animation-timeline: scroll(block root);
-  animation-range: 0px 120px;
+  .scroll-shrink-logo {
+    animation: shrink-logo auto linear both;
+    animation-timeline: scroll(block root);
+    animation-range: 0px 120px;
+  }
 }
 
 /* Cart icon count pulse keyframes */

@@ -200,7 +200,7 @@ export default function LoginRegisterView({
 
   return (
     <div
-      className="relative min-h-[calc(100vh-72px)] w-full font-sans overflow-hidden bg-[#14050B] flex items-center justify-center py-8 px-4 sm:px-6 lg:py-12 lg:px-8"
+      className="relative min-h-[calc(100svh-60px)] sm:min-h-[calc(100svh-64px)] w-full font-sans overflow-hidden bg-[#14050B] flex items-center justify-center py-3 px-3 sm:py-6 sm:px-6 lg:py-12 lg:px-8"
       id="login-register-view"
     >
       {/* Subtle ambient background glow behind split card */}
@@ -216,7 +216,7 @@ export default function LoginRegisterView({
       <div className="pointer-events-none absolute inset-0 bg-[#120409]/70" aria-hidden="true" />
 
       {/* ── Split-Screen Luxury Card Using COVERPHOTO.png ─────────────────── */}
-      <div className="relative z-10 w-full max-w-6xl rounded-3xl overflow-hidden border border-brand-gold/25 shadow-[0_32px_90px_rgba(0,0,0,0.75)] bg-[#1C050E] animate-fade-in">
+      <div className="relative z-10 w-full max-w-6xl rounded-2xl lg:rounded-3xl overflow-hidden border border-brand-gold/25 shadow-[0_32px_90px_rgba(0,0,0,0.75)] bg-[#1C050E] animate-fade-in">
         {/* Continuous desktop background image */}
         <img
           src="/COVERPHOTO.png"
@@ -230,9 +230,9 @@ export default function LoginRegisterView({
           aria-hidden="true"
         />
 
-        <div className="relative flex flex-col lg:flex-row min-h-[520px] lg:min-h-[560px]">
-          {/* ── LEFT SECTION: Clean Brand & Logo Side of COVERPHOTO ─────────── */}
-          <div className="relative w-full lg:w-[44%] flex flex-col justify-end min-h-[210px] sm:min-h-[250px] lg:min-h-full overflow-hidden">
+        <div className="relative flex flex-col lg:flex-row lg:min-h-[560px]">
+          {/* ── LEFT SECTION: Cover Image Banner (desktop always; mobile/tablet only when height >= 760px) ── */}
+          <div className="hidden [@media(min-height:760px)]:flex lg:flex relative w-full lg:w-[44%] flex-col justify-end h-[185px] sm:h-[220px] lg:h-auto lg:min-h-full overflow-hidden shrink-0">
             {/* Mobile / Tablet banner crop showing the left logo & saree glow */}
             <img
               src="/COVERPHOTO.png"
@@ -254,10 +254,10 @@ export default function LoginRegisterView({
           </div>
 
           {/* ── RIGHT SECTION: New Glassmorphic Auth Form ───────────────────── */}
-          <div className="relative w-full lg:w-[56%] flex items-center justify-center p-5 sm:p-8 lg:p-10 xl:p-12">
+          <div className="relative w-full lg:w-[56%] flex items-center justify-center p-0 sm:p-6 lg:p-10 xl:p-12">
             {/* Mobile subtle background texture */}
             <div
-              className="lg:hidden absolute inset-0 opacity-20"
+              className="lg:hidden absolute inset-0 opacity-35"
               style={{
                 backgroundImage: "url('/COVERPHOTO.png')",
                 backgroundSize: "cover",
@@ -265,14 +265,31 @@ export default function LoginRegisterView({
               }}
               aria-hidden="true"
             />
-            <div className="lg:hidden absolute inset-0 bg-[#1C050E]/90" aria-hidden="true" />
+            <div className="lg:hidden absolute inset-0 bg-[#1C050E]/75" aria-hidden="true" />
 
-            <div className="relative z-10 w-full max-w-md rounded-2xl bg-[#1C050E]/78 backdrop-blur-xl border border-brand-gold/30 shadow-[0_24px_70px_rgba(0,0,0,0.55)] p-6 sm:p-8 space-y-5">
+            <div className="relative z-10 w-full sm:max-w-md rounded-2xl bg-[#1C050E]/78 backdrop-blur-xl sm:border border-brand-gold/30 shadow-[0_24px_70px_rgba(0,0,0,0.55)] p-5 sm:p-8 space-y-3.5 sm:space-y-5">
               {/* Thin top gold hairline highlight */}
               <div
                 className="pointer-events-none absolute top-0 left-8 right-8 h-[1px] bg-gradient-to-r from-transparent via-[#E5C98B]/70 to-transparent"
                 aria-hidden="true"
               />
+
+              {/* Compact inline logo fallback on short mobile/tablet screens when cover banner is hidden */}
+              <div className="flex [@media(min-height:760px)]:hidden lg:hidden items-center justify-center gap-2.5 pb-1">
+                <img
+                  src="/bzh_emblem_transparent.png"
+                  alt="Banarasi Zari House"
+                  className="w-9 h-9 object-contain shrink-0 drop-shadow-[0_0_12px_rgba(229,201,139,0.25)]"
+                />
+                <div className="text-left leading-tight">
+                  <p className="serif-heading text-sm font-bold text-[#FDFBF7] tracking-wide">
+                    Banarasi <span className="font-serif italic text-[#E5C98B]">Zari</span> House
+                  </p>
+                  <p className="text-[8px] uppercase tracking-[0.24em] text-[#E5C98B]/80 font-semibold">
+                    {language === "hi" ? "वाराणसी की विरासत बुनाई" : "Varanasi Heritage Weaves"}
+                  </p>
+                </div>
+              </div>
 
               {userSession ? (
                 /* ── Profile card — regular (non-admin) users ── */
@@ -328,7 +345,7 @@ export default function LoginRegisterView({
                     <button
                       type="button"
                       onClick={() => { setIsLogin(true); setSubmitFeedback(""); }}
-                      className={`py-2 text-[11px] uppercase tracking-[0.16em] font-bold rounded-lg transition-all cursor-pointer ${
+                      className={`py-1.5 sm:py-2 text-[11px] uppercase tracking-[0.16em] font-bold rounded-lg transition-all cursor-pointer ${
                         isLogin
                           ? "bg-gradient-to-r from-[#D4B47C] to-[#B8924C] text-[#1C050E] shadow-md"
                           : "text-[#E5D5C0]/75 hover:text-[#FDFBF7]"
@@ -339,7 +356,7 @@ export default function LoginRegisterView({
                     <button
                       type="button"
                       onClick={() => { setIsLogin(false); setSubmitFeedback(""); }}
-                      className={`py-2 text-[11px] uppercase tracking-[0.16em] font-bold rounded-lg transition-all cursor-pointer ${
+                      className={`py-1.5 sm:py-2 text-[11px] uppercase tracking-[0.16em] font-bold rounded-lg transition-all cursor-pointer ${
                         !isLogin
                           ? "bg-gradient-to-r from-[#D4B47C] to-[#B8924C] text-[#1C050E] shadow-md"
                           : "text-[#E5D5C0]/75 hover:text-[#FDFBF7]"
@@ -350,13 +367,13 @@ export default function LoginRegisterView({
                   </div>
 
                   {/* Header */}
-                  <div className="text-center space-y-1">
-                    <h2 className="serif-heading text-2xl sm:text-3xl text-[#FDFBF7] font-semibold leading-tight">
-                      {isLogin
-                        ? (language === "hi" ? "वापसी पर स्वागत है" : "Welcome Back")
-                        : (language === "hi" ? "अपना खाता बनाएं" : "Create Your Account")}
-                    </h2>
-                    <p className="text-xs text-[#E5D5C0]/75 font-light">
+                  <div className="text-center space-y-0.5 sm:space-y-1">
+                    {!isLogin && (
+                      <h2 className="serif-heading text-xl sm:text-3xl text-[#FDFBF7] font-semibold leading-tight">
+                        {language === "hi" ? "अपना खाता बनाएं" : "Create Your Account"}
+                      </h2>
+                    )}
+                    <p className="text-[11px] sm:text-xs text-[#E5D5C0]/75 font-light">
                       {isLogin
                         ? (language === "hi" ? "अपने ऑर्डर और पसंदीदा साड़ियाँ देखने के लिए साइन इन करें।" : "Sign in to access your orders, wishlist & boutique previews.")
                         : (language === "hi" ? "अपने ऑर्डर ट्रैक करने के लिए सुरक्षित खाता बनाएं।" : "Join Banarasi Zari House for seamless checkout & order tracking.")}
@@ -364,9 +381,9 @@ export default function LoginRegisterView({
                   </div>
 
                   {/* ── Email / Password flow ── */}
-                  <form onSubmit={handleEmailSubmit} className="space-y-4">
+                  <form onSubmit={handleEmailSubmit} className="space-y-3 sm:space-y-4">
                     {!isLogin && (
-                      <div className="space-y-1.5">
+                      <div className="space-y-1 sm:space-y-1.5">
                         <label className="text-[10px] uppercase tracking-[0.2em] font-semibold text-[#E5C98B] block">
                           {tAuth("Full Name")}
                         </label>
@@ -377,14 +394,14 @@ export default function LoginRegisterView({
                             value={inp.name}
                             onChange={(e) => setInp({ ...inp, name: e.target.value })}
                             placeholder={tAuth("Your name")}
-                            className="w-full rounded-xl bg-white/[0.07] border border-brand-gold/25 pl-10 pr-4 py-3 text-xs text-[#FDFBF7] placeholder-white/40 focus:outline-none focus:border-[#E5C98B] focus:bg-white/[0.11] focus:ring-2 focus:ring-[#E5C98B]/20 transition"
+                            className="w-full rounded-xl bg-white/[0.07] border border-brand-gold/25 pl-10 pr-4 py-2.5 sm:py-3 text-xs text-[#FDFBF7] placeholder-white/40 focus:outline-none focus:border-[#E5C98B] focus:bg-white/[0.11] focus:ring-2 focus:ring-[#E5C98B]/20 transition"
                             id="register-name-input"
                           />
                         </div>
                       </div>
                     )}
 
-                    <div className="space-y-1.5">
+                    <div className="space-y-1 sm:space-y-1.5">
                       <label className="text-[10px] uppercase tracking-[0.2em] font-semibold text-[#E5C98B] block">
                         {tAuth("Email Address")}
                       </label>
@@ -396,13 +413,13 @@ export default function LoginRegisterView({
                           onChange={(e) => setInp({ ...inp, email: e.target.value })}
                           placeholder="you@example.com"
                           required
-                          className="w-full rounded-xl bg-white/[0.07] border border-brand-gold/25 pl-10 pr-4 py-3 text-xs text-[#FDFBF7] placeholder-white/40 focus:outline-none focus:border-[#E5C98B] focus:bg-white/[0.11] focus:ring-2 focus:ring-[#E5C98B]/20 transition"
+                          className="w-full rounded-xl bg-white/[0.07] border border-brand-gold/25 pl-10 pr-4 py-2.5 sm:py-3 text-xs text-[#FDFBF7] placeholder-white/40 focus:outline-none focus:border-[#E5C98B] focus:bg-white/[0.11] focus:ring-2 focus:ring-[#E5C98B]/20 transition"
                           id="email-input"
                         />
                       </div>
                     </div>
 
-                    <div className="space-y-1.5">
+                    <div className="space-y-1 sm:space-y-1.5">
                       <label className="text-[10px] uppercase tracking-[0.2em] font-semibold text-[#E5C98B] block">
                         {tAuth("Password")}
                       </label>
@@ -414,7 +431,7 @@ export default function LoginRegisterView({
                           onChange={(e) => setInp({ ...inp, password: e.target.value })}
                           placeholder="••••••••"
                           required
-                          className="w-full rounded-xl bg-white/[0.07] border border-brand-gold/25 pl-10 pr-10 py-3 text-xs text-[#FDFBF7] placeholder-white/40 focus:outline-none focus:border-[#E5C98B] focus:bg-white/[0.11] focus:ring-2 focus:ring-[#E5C98B]/20 transition"
+                          className="w-full rounded-xl bg-white/[0.07] border border-brand-gold/25 pl-10 pr-10 py-2.5 sm:py-3 text-xs text-[#FDFBF7] placeholder-white/40 focus:outline-none focus:border-[#E5C98B] focus:bg-white/[0.11] focus:ring-2 focus:ring-[#E5C98B]/20 transition"
                           id="password-input"
                         />
                         <button
@@ -439,7 +456,7 @@ export default function LoginRegisterView({
                     <button
                       type="submit"
                       disabled={isLoading}
-                      className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#D4B47C] via-[#C5A059] to-[#B08A44] hover:brightness-110 active:scale-[0.99] text-[#1C050E] text-xs uppercase tracking-[0.18em] font-bold py-3.5 disabled:opacity-60 transition shadow-[0_10px_28px_rgba(197,160,89,0.28)] cursor-pointer"
+                      className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#D4B47C] via-[#C5A059] to-[#B08A44] hover:brightness-110 active:scale-[0.99] text-[#1C050E] text-xs uppercase tracking-[0.18em] font-bold py-3 sm:py-3.5 disabled:opacity-60 transition shadow-[0_10px_28px_rgba(197,160,89,0.28)] cursor-pointer"
                       id="auth-submit-btn"
                     >
                       {isLoading && <RefreshCw className="w-4 h-4 animate-spin text-[#1C050E]" />}
@@ -549,7 +566,7 @@ export default function LoginRegisterView({
                         setIsLoading(false);
                       }
                     }}
-                    className="w-full flex items-center justify-center gap-3 rounded-xl bg-white/95 hover:bg-white text-[#1C050E] text-xs font-sans font-semibold py-3 transition shadow-md active:scale-[0.99] cursor-pointer"
+                    className="w-full flex items-center justify-center gap-3 rounded-xl bg-white/95 hover:bg-white text-[#1C050E] text-xs font-sans font-semibold py-2.5 sm:py-3 transition shadow-md active:scale-[0.99] cursor-pointer"
                     id="google-signin-btn"
                   >
                     <svg className="w-4 h-4" viewBox="0 0 24 24">
@@ -561,7 +578,7 @@ export default function LoginRegisterView({
                     {tAuth("Continue with Google")}
                   </button>
 
-                  <div className="flex items-center justify-center gap-1.5 text-[10px] text-[#E5C98B]/80 pt-1 font-sans">
+                  <div className="flex items-center justify-center gap-1.5 text-[10px] text-[#E5C98B]/80 sm:pt-1 font-sans">
                     <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                     <span>{language === "hi" ? "सुरक्षित और एन्क्रिप्टेड साइन-इन" : "Secure Encrypted Sign-In"}</span>
                   </div>

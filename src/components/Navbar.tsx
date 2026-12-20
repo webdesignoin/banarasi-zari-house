@@ -138,13 +138,13 @@ export default function Navbar({
   return (
     <>
       {/* Spacer to prevent content from hiding under fixed navbar on non-home/non-about pages */}
-      {(currentView !== "home" && currentView !== "about") && <div className="h-[72px] w-full shrink-0" aria-hidden="true" />}
+      {(currentView !== "home" && currentView !== "about") && <div className="h-[60px] sm:h-[64px] w-full shrink-0" aria-hidden="true" />}
       
       <header 
         className={`fixed top-0 w-full z-50 transition-all duration-500 border-b ${
           isDarkGlass 
             ? "bg-[#FDFBF7]/95 backdrop-blur-xl border-brand-gold/20 py-3 shadow-sm" 
-            : "bg-transparent border-transparent py-6 shadow-none"
+            : "bg-transparent border-transparent py-3.5 sm:py-5 shadow-none"
         }`}
       >
         <div className="max-w-[90rem] mx-auto px-4 sm:px-8 lg:px-12 flex items-center justify-between gap-3 sm:gap-5 lg:gap-6">
