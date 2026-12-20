@@ -5,6 +5,8 @@
 
 import { X, Heart, ShoppingBag, Eye, Award, RefreshCw, Box } from "lucide-react";
 import { Saree, ViewState } from "../types";
+import LogoWatermark from "./LogoWatermark";
+import { getSareeOfferDisplay } from "../lib/discounts";
 
 interface QuickViewModalProps {
   saree: Saree | null;
@@ -60,7 +62,8 @@ export default function QuickViewModal({
     maximumFractionDigits: 0,
   }).format(saree.price);
 
-  const originalPriceFormatted = saree.originalPrice
+  const offerInfo = getSareeOfferDisplay(saree);
+  const originalPriceFormatted = offerInfo && saree.originalPrice
     ? new Intl.NumberFormat("en-IN", {
         style: "currency",
         currency: "INR",
@@ -98,18 +101,19 @@ export default function QuickViewModal({
             className="w-full h-full object-cover max-h-[300px] md:max-h-full aspect-2/3 hover:scale-105 transition-transform duration-700"
             referrerPolicy="no-referrer"
           />
+          <LogoWatermark />
           
-          {/* Discount badge */}
-          {saree.originalPrice && (
-            <span className="absolute top-4 left-4 bg-brand-maroon text-brand-ivory text-[9px] tracking-widest uppercase px-3 py-1 font-semibold shadow-md">
-              Heritage Offer
-            </span>
-          )}
-
-          {/* Core weavers mark */}
-          <div className="absolute bottom-4 left-4 bg-[#1C050E]/80 backdrop-blur-md border border-brand-gold/30 px-3 py-1.5 flex items-center space-x-1.5 text-brand-ivory">
-            <Award className="w-3.5 h-3.5 text-brand-gold" />
-            <span className="text-[9px] font-sans uppercase tracking-[0.1em]">Authentic Banarasi Weave</span>
+          {/* Discount badge & weavers mark stacked bottom-left (keeps face & bottom-right logo clear) */}
+          <div className="absolute bottom-4 left-4 flex flex-col items-start gap-1.5 z-10 max-w-[72%] pointer-events-none">
+            {offerInfo && (
+              <span className="bg-brand-maroon text-brand-ivory text-[9px] tracking-widest uppercase px-3 py-1 font-semibold shadow-md truncate max-w-full">
+                {offerInfo.badgeText}
+              </span>
+            )}
+            <div className="bg-[#1C050E]/80 backdrop-blur-md border border-brand-gold/30 px-3 py-1.5 flex items-center space-x-1.5 text-brand-ivory">
+              <Award className="w-3.5 h-3.5 text-brand-gold shrink-0" />
+              <span className="text-[9px] font-sans uppercase tracking-[0.1em]">Authentic Banarasi Weave</span>
+            </div>
           </div>
         </div>
 

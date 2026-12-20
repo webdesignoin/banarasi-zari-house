@@ -5,6 +5,8 @@
 
 import { ViewState, Saree } from "../../types";
 import { Heart, ShoppingBag, ArrowRight } from "lucide-react";
+import LogoWatermark from "../LogoWatermark";
+import { getSareeOfferDisplay } from "../../lib/discounts";
 
 interface WishlistViewProps {
   wishlist: Saree[];
@@ -67,6 +69,7 @@ export default function WishlistView({
                 currency: "INR",
                 maximumFractionDigits: 0,
               }).format(saree.price);
+              const offerInfo = getSareeOfferDisplay(saree);
 
               return (
                 <div
@@ -82,6 +85,12 @@ export default function WishlistView({
                       className="w-full h-full object-cover group-hover:scale-103 transition duration-500 cursor-pointer"
                       referrerPolicy="no-referrer"
                     />
+                    <LogoWatermark />
+                    {offerInfo && (
+                      <span className="absolute bottom-1.5 left-1.5 sm:bottom-2.5 sm:left-2.5 bg-brand-maroon/95 text-brand-ivory text-[7px] sm:text-[8px] font-bold tracking-wider uppercase px-1.5 sm:px-2 py-0.5 shadow-sm z-[6] max-w-[74%] truncate pointer-events-none">
+                        {offerInfo.badgeText}
+                      </span>
+                    )}
 
                     {/* Unlove action button */}
                     <button
@@ -96,7 +105,7 @@ export default function WishlistView({
                     {/* Direct quicklook slider hook */}
                     <button
                       onClick={() => setQuickViewSaree(saree)}
-                      className="hidden sm:block absolute bottom-0 w-full bg-brand-maroon/95 text-brand-ivory text-[10px] tracking-widest uppercase py-3 opacity-0 group-hover:opacity-100 transition-all duration-300 font-medium hover:bg-brand-maroon cursor-pointer"
+                      className="hidden sm:block absolute bottom-0 w-full bg-brand-maroon/95 text-brand-ivory text-[10px] tracking-widest uppercase py-3 opacity-0 group-hover:opacity-100 transition-all duration-300 font-medium hover:bg-brand-maroon cursor-pointer z-10"
                       id={`wishlist-quickview-${saree.id}`}
                     >
                       Quick Design View
@@ -116,7 +125,14 @@ export default function WishlistView({
                       By {saree.weaverName}
                     </p>
 
-                    <p className="text-[11px] sm:text-xs font-mono font-bold text-brand-maroon border-t border-brand-gold/10 pt-1.5 sm:pt-2">{priceVal}</p>
+                    <div className="flex items-baseline gap-1.5 border-t border-brand-gold/10 pt-1.5 sm:pt-2 flex-wrap">
+                      <p className="text-[11px] sm:text-xs font-mono font-bold text-brand-maroon">{priceVal}</p>
+                      {offerInfo && saree.originalPrice && (
+                        <span className="text-[9px] sm:text-[10px] font-mono text-brand-warm-gray line-through">
+                          {new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(saree.originalPrice)}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                 </div>

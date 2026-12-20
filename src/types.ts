@@ -3,11 +3,25 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+export interface DiscountCategory {
+  id: string;
+  name: string;
+  badge_label: string;
+  discount_type: "percentage" | "flat";
+  discount_value: number;
+  is_active: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
 export interface Saree {
   id: string;
   name: string;
   price: number;
   originalPrice?: number;
+  discount_category_id?: string | null;
+  discountCategory?: DiscountCategory | null;
+  discountLabel?: string;
   rating: number;
   reviewsCount: number;
   images: string[];

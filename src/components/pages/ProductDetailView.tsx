@@ -12,6 +12,8 @@ import {
   Sparkles, Check, ChevronDown, BookOpen, Video
 } from "lucide-react";
 import { useLanguage } from "../../context/LanguageContext";
+import LogoWatermark from "../LogoWatermark";
+import { getSareeOfferDisplay } from "../../lib/discounts";
 
 interface ProductDetailViewProps {
   sareeId: string | null;
@@ -110,9 +112,7 @@ export default function ProductDetailView({
 
   const images: string[] = saree.images;
   const isFaved = wishlist.some((item) => item.id === saree.id);
-  const discount = saree.originalPrice
-    ? Math.round((1 - saree.price / saree.originalPrice) * 100)
-    : null;
+  const offerInfo = getSareeOfferDisplay(saree);
 
   // Calculate final price based on stitching selection
   const selectedStitchingPrice = STITCHING_OPTIONS.find(o => o.id === stitchingChoice)?.price ?? 0;
@@ -126,7 +126,7 @@ export default function ProductDetailView({
     style: "currency", currency: "INR", maximumFractionDigits: 0,
   }).format(saree.price);
 
-  const originalPriceFormatted = saree.originalPrice
+  const originalPriceFormatted = offerInfo && saree.originalPrice
     ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(saree.originalPrice + selectedStitchingPrice)
     : null;
 
@@ -208,6 +208,7 @@ export default function ProductDetailView({
     const customizedSaree = {
       ...saree,
       price: finalPrice,
+      originalPrice: saree.originalPrice ? saree.originalPrice + selectedStitchingPrice : undefined,
       customStitching: STITCHING_OPTIONS.find(o => o.id === stitchingChoice)?.label,
       measurements: customMeasurements || "Standard Size"
     };
@@ -333,7 +334,10 @@ export default function ProductDetailView({
               </div>
 
               {/* High-fidelity zoom lens (desktop only) */}
-              <div className="absolute inset-0 pointer-events-none transition-opacity duration-300 hidden md:block" style={zoomStyle} />
+              <div className="absolute inset-0 pointer-events-none transition-opacity duration-300 hidden md:block z-[6]" style={zoomStyle} />
+
+              {/* Non-transparent brand emblem watermark (proportional ratio) */}
+              <LogoWatermark />
 
               {/* Sophisticated bottom overlay gradient */}
               <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/25 via-black/5 to-transparent pointer-events-none" />
@@ -359,21 +363,23 @@ export default function ProductDetailView({
                   >
                     <ChevronRight className="w-5 h-5 text-[#5B0E2D]" />
                   </button>
-                  <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 bg-black/50 backdrop-blur-xs px-2.5 py-1 text-[10px] tracking-[0.12em] font-semibold text-white rounded-xs z-10 pointer-events-none">
-                    <span>{activeImageIdx + 1}/{images.length}</span>
-                  </div>
                 </>
               )}
 
-              {/* Status and discount tags */}
-              <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 flex flex-col items-end gap-1.5 z-10 pointer-events-none">
-                <span className="bg-[#5B0E2D] text-[#FDFBF7] text-[8px] uppercase tracking-[0.25em] font-extrabold px-2.5 py-1 sm:px-3 sm:py-1.5 shadow-sm rounded-xs">
+              {/* Bottom-left tags & counter (keeps model face & bottom-right logo clear) */}
+              <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 flex flex-col items-start gap-1.5 z-10 pointer-events-none max-w-[74%]">
+                <span className="bg-[#5B0E2D] text-[#FDFBF7] text-[8px] uppercase tracking-[0.22em] font-extrabold px-2.5 py-1 sm:px-3 sm:py-1.5 shadow-sm rounded-xs">
                   {t("cat_" + saree.category, saree.category)} {language === "hi" ? "विरासत बुनाई" : "Banarasi Weave"}
                 </span>
-                {discount && (
-                  <span className="bg-emerald-600 text-white text-[8px] uppercase tracking-[0.20em] font-bold px-2.5 py-1 sm:px-3 sm:py-1.5 shadow-sm rounded-xs">
-                    {language === "hi" ? "विरासत बचत" : "Heritage Saving"} {discount}%
+                {offerInfo && (
+                  <span className="bg-emerald-700 text-white text-[8px] uppercase tracking-[0.18em] font-bold px-2.5 py-1 sm:px-3 sm:py-1.5 shadow-sm rounded-xs truncate max-w-full">
+                    {offerInfo.badgeText}
                   </span>
+                )}
+                {images.length > 1 && (
+                  <div className="bg-black/50 backdrop-blur-xs px-2.5 py-1 text-[10px] tracking-[0.12em] font-semibold text-white rounded-xs">
+                    <span>{activeImageIdx + 1}/{images.length}</span>
+                  </div>
                 )}
               </div>
 
@@ -720,6 +726,7 @@ export default function ProductDetailView({
                 const pricing = new Intl.NumberFormat("en-IN", {
                   style: "currency", currency: "INR", maximumFractionDigits: 0,
                 }).format(rel.price);
+                const relOffer = getSareeOfferDisplay(rel);
 
                 return (
                   <div
@@ -734,7 +741,13 @@ export default function ProductDetailView({
                         className="w-full h-full object-cover transition-transform duration-750 group-hover:scale-[1.03]"
                         referrerPolicy="no-referrer"
                       />
-                      <div className="hidden sm:flex absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-300 items-end justify-center pb-4 opacity-0 group-hover:opacity-100">
+                      <LogoWatermark />
+                      {relOffer && (
+                        <span className="absolute bottom-1.5 left-1.5 sm:bottom-2.5 sm:left-2.5 bg-[#5B0E2D]/95 text-[#FDFBF7] text-[7px] sm:text-[8px] font-bold tracking-wider uppercase px-1.5 sm:px-2 py-0.5 shadow-sm z-[6] max-w-[74%] truncate pointer-events-none">
+                          {relOffer.badgeText}
+                        </span>
+                      )}
+                      <div className="hidden sm:flex absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-300 items-end justify-center pb-4 opacity-0 group-hover:opacity-100 z-10">
                         <button
                           onClick={e => { e.stopPropagation(); setQuickViewSaree(rel); }}
                           className="bg-white hover:bg-[#5B0E2D] hover:text-white text-[#5B0E2D] text-[9px] uppercase tracking-widest font-bold px-4 py-2 transition-all"
@@ -746,7 +759,14 @@ export default function ProductDetailView({
                     <div className="space-y-0.5">
                       <span className="text-[8px] uppercase tracking-widest text-[#C5A880] font-bold block truncate">{t("cat_" + rel.category, rel.category)}</span>
                       <h4 className="text-xs sm:text-sm font-serif text-[#5B0E2D] group-hover:text-[#A4865E] transition-colors line-clamp-1">{rel.name}</h4>
-                      <p className="text-[11px] sm:text-xs font-mono font-bold text-[#5B0E2D]/85">{pricing}</p>
+                      <div className="flex items-baseline gap-1.5 flex-wrap">
+                        <p className="text-[11px] sm:text-xs font-mono font-bold text-[#5B0E2D]/85">{pricing}</p>
+                        {relOffer && rel.originalPrice && (
+                          <span className="text-[9px] sm:text-[10px] font-mono text-[#7E726B] line-through">
+                            {new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(rel.originalPrice)}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
                 );
@@ -798,12 +818,22 @@ export default function ProductDetailView({
               </button>
             )}
 
-            <img
-              src={images[activeImageIdx] || images[0]}
-              alt={saree.name}
-              className="max-w-full max-h-[75vh] object-contain shadow-2xl rounded border border-[#C5A880]/15"
-              referrerPolicy="no-referrer"
-            />
+            <div className="relative inline-block leading-none max-w-full max-h-[75vh]">
+              <img
+                src={images[activeImageIdx] || images[0]}
+                alt={saree.name}
+                className="block w-auto h-auto max-w-full max-h-[75vh] object-contain shadow-2xl rounded border border-[#C5A880]/15"
+                referrerPolicy="no-referrer"
+              />
+              {/* Non-transparent brand logo watermark anchored to the image's bottom-right corner */}
+              <img
+                src="/bzh_emblem_transparent.png"
+                alt="Banarasi Zari House"
+                aria-hidden="true"
+                draggable={false}
+                className="absolute bottom-[35px] right-[35px] w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-[#1C050E] p-1 border border-[#C5A880]/60 shadow-[0_6px_20px_rgba(0,0,0,0.65)] object-contain opacity-100 pointer-events-none select-none z-10"
+              />
+            </div>
 
             {images.length > 1 && (
               <button

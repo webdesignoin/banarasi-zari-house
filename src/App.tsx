@@ -4,7 +4,7 @@
  */
 
 import { useState, useEffect, useRef } from "react";
-import { ViewState, Saree, CartItem, Artisan, Collection, UserSession } from "./types";
+import { ViewState, Saree, CartItem, Artisan, Collection, UserSession, DiscountCategory } from "./types";
 import { SAREES, ARTISANS, COLLECTIONS } from "./data/sarees";
 import { supabase, isMock } from "./lib/supabase";
 
@@ -153,11 +153,29 @@ export default function App() {
         }
       }
 
-      const [{ data: dbSarees }, { data: dbArtisans }, { data: dbCollections }] = await Promise.all([
+      const [{ data: dbSarees }, { data: dbArtisans }, { data: dbCollections }, discountCatRes] = await Promise.all([
         supabase.from("sarees").select("*"),
         supabase.from("artisans").select("*"),
         supabase.from("collections").select("*"),
+        supabase.from("discount_categories").select("*"),
       ]);
+
+      // Safe fallback if the discount_categories table hasn't been created yet
+      const parsedDiscountCategories: DiscountCategory[] = !discountCatRes?.error && Array.isArray(discountCatRes?.data)
+        ? discountCatRes.data.map((d: any) => ({
+            id: d.id,
+            name: d.name,
+            badge_label: d.badge_label || d.name,
+            discount_type: d.discount_type === "flat" ? "flat" : "percentage",
+            discount_value: Number(d.discount_value ?? 0),
+            is_active: d.is_active !== false,
+            created_at: d.created_at,
+            updated_at: d.updated_at,
+          }))
+        : [];
+      if (!discountCatRes?.error && Array.isArray(discountCatRes?.data)) {
+        localStorage.setItem("bzh_discount_categories", JSON.stringify(parsedDiscountCategories));
+      }
 
       const parsedArtisans: Artisan[] = dbArtisans
         ? dbArtisans.map((a: any) => ({
@@ -213,10 +231,16 @@ export default function App() {
           .map((s: any) => {
             const col = activeCollections.find((c) => c.id === s.collection_id);
             const artisan = activeArtisans.find((a) => a.id === s.artisan_id);
+            const discountCategory = s.discount_category_id
+              ? parsedDiscountCategories.find((d) => d.id === s.discount_category_id) || null
+              : null;
             return {
               ...s,
               price: Number(s.price ?? 0),
               originalPrice: s.originalPrice ?? (s.original_price != null ? Number(s.original_price) : undefined),
+              discount_category_id: s.discount_category_id || null,
+              discountCategory,
+              discountLabel: discountCategory?.is_active ? discountCategory.badge_label : undefined,
               rating: Number(s.rating ?? 0),
               reviewsCount: Number(s.reviewsCount ?? s.reviews_count ?? 0),
               images: Array.isArray(s.images) ? s.images : [],

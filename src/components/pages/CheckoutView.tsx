@@ -5,9 +5,10 @@
 
 import React, { useState, FormEvent, useEffect } from "react";
 import { ViewState, CartItem, UserSession } from "../../types";
-import { CreditCard, ShieldCheck, CheckCircle, Truck, ShoppingBag, FileText, RefreshCw } from "lucide-react";
+import { CreditCard, ShieldCheck, CheckCircle, Truck, ShoppingBag, FileText, RefreshCw, Tag } from "lucide-react";
 import { supabase, resolveProfileId } from "../../lib/supabase";
 import { useLanguage } from "../../context/LanguageContext";
+import { getSareeOfferDisplay } from "../../lib/discounts";
 
 interface CheckoutViewProps {
   cart: CartItem[];
@@ -100,12 +101,16 @@ export default function CheckoutView({ cart, clearCart, setView, userSession, se
   }, [userSession]);
 
   const total = cart.reduce((sum, item) => sum + item.saree.price * item.quantity, 0);
+  const totalSavings = cart.reduce((sum, item) => {
+    const offer = getSareeOfferDisplay(item.saree);
+    return sum + (offer ? offer.savings * item.quantity : 0);
+  }, 0);
+  const totalOriginal = total + totalSavings;
 
-  const formattedTotal = new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(total);
+  const formatINR = (val: number) =>
+    new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(val);
+
+  const formattedTotal = formatINR(total);
 
   const handleInputChange = async (field: string, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -291,8 +296,8 @@ export default function CheckoutView({ cart, clearCart, setView, userSession, se
             waist_size: form.waistSize || null,
             shoulder_width: form.shoulder || null,
           },
-          subtotal: total,
-          discount: 0,
+          subtotal: totalOriginal,
+          discount: totalSavings,
           tax: 0,
           total: total,
           status: "pending" as any,
@@ -848,11 +853,11 @@ export default function CheckoutView({ cart, clearCart, setView, userSession, se
               {/* Item lists */}
               <div className="space-y-4 max-h-[350px] overflow-y-auto pr-1">
                 {cart.map((item) => {
-                  const itemPricing = new Intl.NumberFormat("en-IN", {
-                    style: "currency",
-                    currency: "INR",
-                    maximumFractionDigits: 0,
-                  }).format(item.saree.price * item.quantity);
+                  const offerInfo = getSareeOfferDisplay(item.saree);
+                  const itemPricing = formatINR(item.saree.price * item.quantity);
+                  const itemOriginalPricing = offerInfo && item.saree.originalPrice
+                    ? formatINR(item.saree.originalPrice * item.quantity)
+                    : null;
 
                   return (
                     <div key={item.saree.id} className="flex gap-4 items-start pb-4 border-b border-brand-gold/10">
@@ -873,9 +878,21 @@ export default function CheckoutView({ cart, clearCart, setView, userSession, se
                             ? `मात्रा: ${item.quantity} • ${t("weave_" + item.saree.weavingTechnique, item.saree.weavingTechnique)}`
                             : `Volume: ${item.quantity} • ${t("weave_" + item.saree.weavingTechnique, item.saree.weavingTechnique)}`}
                         </span>
-                        <span className="text-[10px] text-brand-maroon font-mono font-bold block mt-1">
-                          {language === "hi" ? `कीमत: ${itemPricing}` : `Price: ${itemPricing}`}
-                        </span>
+                        {offerInfo && (
+                          <span className="inline-block mt-1 bg-brand-maroon text-brand-ivory text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-xs">
+                            {offerInfo.badgeText}
+                          </span>
+                        )}
+                        <div className="flex items-baseline gap-1.5 mt-1 flex-wrap">
+                          <span className="text-[10px] text-brand-maroon font-mono font-bold">
+                            {language === "hi" ? `कीमत: ${itemPricing}` : `Price: ${itemPricing}`}
+                          </span>
+                          {itemOriginalPricing && (
+                            <span className="text-[9px] text-brand-warm-gray font-mono line-through">
+                              {itemOriginalPricing}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
                   );
@@ -884,10 +901,26 @@ export default function CheckoutView({ cart, clearCart, setView, userSession, se
 
               {/* Aggregations */}
               <div className="space-y-3 pt-2 text-brand-maroon text-xs">
-                <div className="flex justify-between">
-                  <span>{language === "hi" ? "साड़ी ऑर्डर कुल" : "Saree Order Aggregate"}</span>
-                  <span className="font-mono">{formattedTotal}</span>
-                </div>
+                {totalSavings > 0 ? (
+                  <>
+                    <div className="flex justify-between text-brand-warm-gray">
+                      <span>{language === "hi" ? "मूल मूल्य (MRP)" : "Original Total (MRP)"}</span>
+                      <span className="font-mono line-through">{formatINR(totalOriginal)}</span>
+                    </div>
+                    <div className="flex justify-between text-emerald-700 font-semibold">
+                      <span className="flex items-center gap-1">
+                        <Tag className="w-3 h-3" />
+                        {language === "hi" ? "ऑफ़र बचत" : "Total Offer Savings"}
+                      </span>
+                      <span className="font-mono">−{formatINR(totalSavings)}</span>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex justify-between">
+                    <span>{language === "hi" ? "साड़ी ऑर्डर कुल" : "Saree Order Aggregate"}</span>
+                    <span className="font-mono">{formattedTotal}</span>
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <span>{language === "hi" ? "सुरक्षित वैश्विक पैकिंग" : "Insured Global Packing"}</span>
                   <span className="font-mono text-brand-gold uppercase tracking-[0.05em] font-bold">
@@ -898,6 +931,16 @@ export default function CheckoutView({ cart, clearCart, setView, userSession, se
                   <span>{language === "hi" ? "सुरक्षित कुल योग:" : "Secured Grand Total:"}</span>
                   <span className="font-mono text-brand-maroon">{formattedTotal}</span>
                 </div>
+                {totalSavings > 0 && (
+                  <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-2.5 rounded text-[11px] font-semibold flex items-center justify-center gap-1.5">
+                    <Tag className="w-3.5 h-3.5 shrink-0" />
+                    <span>
+                      {language === "hi"
+                        ? `बधाई हो! इस ऑर्डर पर आपकी कुल बचत ${formatINR(totalSavings)} है।`
+                        : `You're saving ${formatINR(totalSavings)} on this order with active offers!`}
+                    </span>
+                  </div>
+                )}
               </div>
 
               <div className="bg-brand-ivory border border-brand-gold/15 p-4 space-y-3 text-[11px] text-brand-warm-gray leading-relaxed">

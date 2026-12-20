@@ -8,6 +8,8 @@ import { ViewState, Saree, FilterState, UserSession } from "../../types";
 import { Filter, SlidersHorizontal, Heart, Grid, List, RefreshCw, Star, ArrowRight, Video, CheckCircle2, MessageSquare } from "lucide-react";
 import { supabase, resolveProfileId } from "../../lib/supabase";
 import { useLanguage } from "../../context/LanguageContext";
+import LogoWatermark from "../LogoWatermark";
+import { getSareeOfferDisplay } from "../../lib/discounts";
 
 interface ShopViewProps {
   setView: (view: ViewState) => void;
@@ -555,7 +557,8 @@ export default function ShopView({
                     maximumFractionDigits: 0,
                   }).format(saree.price);
 
-                  const originalPricing = saree.originalPrice
+                  const offerInfo = getSareeOfferDisplay(saree);
+                  const originalPricing = offerInfo && saree.originalPrice
                     ? new Intl.NumberFormat("en-IN", {
                         style: "currency",
                         currency: "INR",
@@ -580,12 +583,22 @@ export default function ShopView({
                           referrerPolicy="no-referrer"
                           loading="lazy"
                         />
+                        <LogoWatermark />
 
-                        {/* Top Ribbon badges */}
-                        {saree.isNew && (
-                          <span className="absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 bg-brand-gold text-brand-ivory text-[7px] sm:text-[8px] font-bold tracking-wider uppercase px-1.5 sm:px-2 py-0.5">
-                            {t("shop_new_motif")}
-                          </span>
+                        {/* Bottom-left badges (keeps model face & bottom-right logo clear) */}
+                        {(offerInfo || saree.isNew) && (
+                          <div className="absolute bottom-1.5 left-1.5 sm:bottom-2.5 sm:left-2.5 flex flex-col items-start gap-1 z-[6] max-w-[74%] pointer-events-none">
+                            {saree.isNew && (
+                              <span className="bg-brand-gold text-brand-ivory text-[7px] sm:text-[8px] font-bold tracking-wider uppercase px-1.5 sm:px-2 py-0.5">
+                                {t("shop_new_motif")}
+                              </span>
+                            )}
+                            {offerInfo && (
+                              <span className="bg-brand-maroon/95 text-brand-ivory text-[7px] sm:text-[8px] font-bold tracking-wider uppercase px-1.5 sm:px-2 py-0.5 shadow-sm truncate max-w-full">
+                                {offerInfo.badgeText}
+                              </span>
+                            )}
+                          </div>
                         )}
 
                         {/* Love Interaction Icon */}
@@ -603,7 +616,7 @@ export default function ShopView({
                         {/* Slide-Up Quick View trigger */}
                         <button
                           onClick={() => setQuickViewSaree(saree)}
-                          className="hidden sm:block absolute bottom-0 w-full bg-brand-maroon/90 text-brand-ivory text-[10px] tracking-widest uppercase py-3 translate-y-full group-hover:translate-y-0 transition-transform duration-300 font-sans hover:bg-brand-maroon cursor-pointer"
+                          className="hidden sm:block absolute bottom-0 w-full bg-brand-maroon/90 text-brand-ivory text-[10px] tracking-widest uppercase py-3 translate-y-full group-hover:translate-y-0 transition-transform duration-300 font-sans hover:bg-brand-maroon cursor-pointer z-10"
                           id={`shop-quickview-btn-${saree.id}`}
                         >
                           {t("shop_quickview")}

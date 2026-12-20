@@ -7,6 +7,8 @@ import { ViewState, Saree, Collection } from "../../types";
 import { CUSTOM_ASSETS } from "../../data/sarees";
 import { ArrowRight, Gem, ShieldCheck, UserCheck, Play, Video, MessageSquare, Sparkles } from "lucide-react";
 import { useLanguage } from "../../context/LanguageContext";
+import LogoWatermark from "../LogoWatermark";
+import { getSareeOfferDisplay } from "../../lib/discounts";
 
 interface HomeViewProps {
   setView: (view: ViewState) => void;
@@ -27,7 +29,83 @@ export default function HomeView({
 }: HomeViewProps) {
   const { language, t } = useLanguage();
   const bestsellers = sarees.filter((s) => s.isBestseller).slice(0, 4);
-  const featured = sarees.filter((s) => s.isFeatured).slice(0, 3);
+  const bestsellerIds = new Set(bestsellers.map((s) => s.id));
+  const featuredCandidates = [
+    ...sarees.filter((s) => s.isFeatured && !bestsellerIds.has(s.id)),
+    ...sarees.filter((s) => s.isFeatured && bestsellerIds.has(s.id)),
+    ...sarees.filter((s) => s.isNew && !bestsellerIds.has(s.id)),
+    ...sarees,
+  ];
+  const featured = featuredCandidates
+    .filter((s, idx, arr) => arr.findIndex((item) => item.id === s.id) === idx)
+    .slice(0, 4);
+
+  const getCollectionCategory = (col: Collection): string => {
+    const slugKey = `${col.slug} ${col.name}`.toLowerCase();
+    if (slugKey.includes("shikargah")) return "Shikargah";
+    if (slugKey.includes("tanchoi")) return "Tanchoi";
+    if (slugKey.includes("organza") || slugKey.includes("kora")) return "Organza / Kora";
+    if (slugKey.includes("tissue")) return "Tissue";
+    return "Katan Silk";
+  };
+
+  const renderSareeCard = (saree: Saree, defer = false) => {
+    const displayImg = saree.images && saree.images.length > 0 ? saree.images[0] : (saree as any).image_url;
+    const offerInfo = getSareeOfferDisplay(saree);
+    return (
+      <div
+        key={saree.id}
+        className={`group cursor-pointer flex flex-col ${defer ? "heavy-section-deferred" : ""}`}
+        onClick={() => handleSareeClick(saree.id)}
+      >
+        <div className="relative aspect-[4/5] sm:aspect-[3/4] overflow-hidden bg-brand-sand mb-2 sm:mb-5">
+          <img
+            src={displayImg}
+            alt={saree.name}
+            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            referrerPolicy="no-referrer"
+            loading="lazy"
+          />
+          <LogoWatermark />
+          {offerInfo && (
+            <span className="absolute bottom-1.5 left-1.5 sm:bottom-2.5 sm:left-2.5 bg-brand-maroon/95 text-brand-ivory text-[7px] sm:text-[8px] font-bold tracking-wider uppercase px-1.5 sm:px-2.5 py-0.5 sm:py-1 shadow-sm z-[6] max-w-[74%] truncate pointer-events-none">
+              {offerInfo.badgeText}
+            </span>
+          )}
+          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300"></div>
+
+          {/* Quick View Button on Hover */}
+          <div className="hidden sm:flex absolute inset-x-0 bottom-0 p-4 translate-y-full group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-300 z-10 justify-center">
+            <button
+              onClick={(e) => { e.stopPropagation(); setQuickViewSaree(saree); }}
+              className="bg-brand-ivory text-brand-maroon text-[9px] uppercase font-bold tracking-widest px-6 py-3 shadow-xl w-full hover:bg-brand-gold hover:text-brand-ivory transition-colors"
+            >
+              {t("shop_quickview")}
+            </button>
+          </div>
+        </div>
+
+        <div className="space-y-0.5 sm:space-y-1.5 flex-1">
+          <span className="text-[8px] sm:text-[9px] uppercase tracking-widest text-brand-gold font-bold block truncate">
+            {t("cat_" + saree.category, saree.category)}
+          </span>
+          <h3 className="font-serif text-xs sm:text-lg text-brand-maroon leading-snug sm:leading-tight group-hover:text-brand-gold transition-colors line-clamp-1 sm:line-clamp-2">
+            {saree.name}
+          </h3>
+          <div className="flex items-baseline gap-1.5 sm:gap-2 pt-0.5 sm:pt-1 flex-wrap">
+            <p className="font-mono text-xs sm:text-sm font-bold text-brand-maroon">
+              {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(saree.price)}
+            </p>
+            {offerInfo && saree.originalPrice && (
+              <span className="font-mono text-[10px] sm:text-xs text-brand-warm-gray line-through">
+                {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(saree.originalPrice)}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
   
   const handleSareeClick = (id: string) => {
     setSelectedSareeId(id);
@@ -115,7 +193,36 @@ export default function HomeView({
         </div>
       </section>
 
-      {/* ── 2. Asymmetrical Bento Box Core Accents ──────────────────────── */}
+      {/* ── 2. Featured Masterpieces (Immediate Saree Showcase) ─────────── */}
+      <section className="py-10 sm:py-20 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="text-center space-y-2 sm:space-y-4 mb-8 sm:mb-16">
+          <span className="text-[10px] tracking-[0.2em] font-sans uppercase text-brand-gold font-bold">
+            {language === "hi" ? "क्यूरेटर की पसंद" : "Curator's Selection"}
+          </span>
+          <h2 className="serif-heading text-3xl sm:text-5xl text-brand-maroon font-serif font-light">
+            {t("home_featured_title")}
+          </h2>
+          <p className="text-[11px] sm:text-sm text-brand-warm-gray font-light max-w-xl mx-auto">
+            {t("home_featured_subtitle")}
+          </p>
+          <div className="w-12 h-0.5 bg-brand-gold mx-auto"></div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
+          {featured.map((saree) => renderSareeCard(saree))}
+        </div>
+
+        <div className="mt-8 sm:mt-14 text-center">
+          <button
+            onClick={() => { setSelectedCategory(null); setView("shop"); window.scrollTo(0, 0); }}
+            className="inline-flex items-center gap-2 border-b-2 border-brand-maroon text-brand-maroon pb-1 text-xs uppercase tracking-widest font-bold hover:text-brand-gold hover:border-brand-gold transition-colors"
+          >
+            {t("home_favorites_btn")} <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+      </section>
+
+      {/* ── 3. Asymmetrical Bento Box Core Accents ──────────────────────── */}
       <section className="py-10 sm:py-20 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 auto-rows-[220px] sm:auto-rows-[280px]">
           
@@ -216,7 +323,7 @@ export default function HomeView({
               <div
                 key={col.id}
                 className="snap-center sm:snap-start flex-none w-[85vw] sm:w-[400px] lg:w-[450px] relative group cursor-pointer"
-                onClick={() => handleCollectionView(col.name)}
+                onClick={() => handleCollectionView(getCollectionCategory(col))}
               >
                 <div className="aspect-[4/5] overflow-hidden bg-[#1C050E]">
                   <img
@@ -255,50 +362,12 @@ export default function HomeView({
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
-          {bestsellers.map((saree) => {
-            const displayImg = saree.images && saree.images.length > 0 ? saree.images[0] : (saree as any).image_url;
-            return (
-              <div key={saree.id} className="group cursor-pointer flex flex-col heavy-section-deferred" onClick={() => handleSareeClick(saree.id)}>
-                <div className="relative aspect-[4/5] sm:aspect-[3/4] overflow-hidden bg-brand-sand mb-2 sm:mb-5">
-                  <img
-                    src={displayImg}
-                    alt={saree.name}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300"></div>
-                  
-                  {/* Quick View Button on Hover */}
-                  <div className="hidden sm:flex absolute inset-x-0 bottom-0 p-4 translate-y-full group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-300 z-10 justify-center">
-                    <button 
-                      onClick={(e) => { e.stopPropagation(); setQuickViewSaree(saree); }}
-                      className="bg-brand-ivory text-brand-maroon text-[9px] uppercase font-bold tracking-widest px-6 py-3 shadow-xl w-full hover:bg-brand-gold hover:text-brand-ivory transition-colors"
-                    >
-                      {t("shop_quickview")}
-                    </button>
-                  </div>
-                </div>
-                
-                <div className="space-y-0.5 sm:space-y-1.5 flex-1">
-                  <span className="text-[8px] sm:text-[9px] uppercase tracking-widest text-brand-gold font-bold block truncate">
-                    {t("cat_" + saree.category, saree.category)}
-                  </span>
-                  <h3 className="font-serif text-xs sm:text-lg text-brand-maroon leading-snug sm:leading-tight group-hover:text-brand-gold transition-colors line-clamp-1 sm:line-clamp-2">
-                    {saree.name}
-                  </h3>
-                  <p className="font-mono text-xs sm:text-sm font-bold text-brand-maroon pt-0.5 sm:pt-1">
-                    {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(saree.price)}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
+          {bestsellers.map((saree) => renderSareeCard(saree, true))}
         </div>
 
         <div className="mt-8 sm:mt-16 text-center">
           <button
-            onClick={() => { setView("shop"); window.scrollTo(0,0); }}
+            onClick={() => { setSelectedCategory(null); setView("shop"); window.scrollTo(0,0); }}
             className="inline-flex items-center gap-2 border-b-2 border-brand-maroon text-brand-maroon pb-1 text-xs uppercase tracking-widest font-bold hover:text-brand-gold hover:border-brand-gold transition-colors"
           >
             {t("home_favorites_btn")} <ArrowRight className="w-4 h-4" />
