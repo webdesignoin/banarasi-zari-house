@@ -393,6 +393,7 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
   const [dbDiscountCategories, setDbDiscountCategories] = useState<DiscountCategory[]>([]);
   const [discountTableReady, setDiscountTableReady] = useState(true);
   const [isOffersModalOpen, setIsOffersModalOpen] = useState(false);
+  const offersModalBodyRef = useRef<HTMLDivElement>(null);
   const [editingOffer, setEditingOffer] = useState<DiscountCategory | null>(null);
   const [offerForm, setOfferForm] = useState({ ...emptyOfferForm });
   const [isSavingOffer, setIsSavingOffer] = useState(false);
@@ -1845,7 +1846,10 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
           }`}
         >
           <IndianRupee className="w-5 h-5" />
-          <span className="text-[8px] uppercase tracking-wider">{tAdmin("POS Bill")}</span>
+          <span className="text-[8px] uppercase tracking-wider">
+            <span className="sm:hidden">{language === "hi" ? "बिल" : "Bill"}</span>
+            <span className="hidden sm:inline">{tAdmin("POS Bill")}</span>
+          </span>
           {posCart.length > 0 ? (
             <span className="absolute top-0.5 right-2 bg-brand-gold text-[#1C050E] text-[7px] font-bold px-1 rounded-full scale-90 min-w-[14px] text-center">
               {posCart.reduce((sum, item) => sum + item.quantity, 0)}
@@ -2735,20 +2739,22 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
                     {dbSarees.filter(s => s.is_active !== false).length} {language === "hi" ? "आइटम इन्वेंटरी में" : "items in inventory"}
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-2">
                   <button
                     onClick={() => {
                       setEditingOffer(null);
                       setOfferForm({ ...emptyOfferForm });
                       setIsOffersModalOpen(true);
                     }}
-                    className="border border-brand-maroon/30 text-brand-maroon text-xs uppercase tracking-widest px-4 py-3 font-bold flex items-center gap-2 hover:bg-brand-sand/50 transition"
+                    className="border border-brand-maroon/30 text-brand-maroon text-xs uppercase tracking-wider sm:tracking-widest font-bold flex items-center justify-center gap-1.5 sm:gap-2 hover:bg-brand-sand/50 transition whitespace-nowrap"
                   >
-                    <Tag className="w-4 h-4 text-brand-gold-dark" /> {language === "hi" ? "ऑफ़र प्रबंधित करें" : "Manage Offers"}
+                    <Tag className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-brand-gold-dark shrink-0" />
+                    <span>{language === "hi" ? "ऑफ़र प्रबंधित करें" : "Manage Offers"}</span>
                   </button>
                   <button onClick={() => { setEditingSaree(null); setSareeForm({ ...emptySaree }); setSlotPreview(["","",""]); setSlotError(["","",""]); setSlotUploading([false,false,false]); setSlotProgress([0,0,0]); setUrlInputMode(false); setSareeModalTab("basic"); setIsSareeModalOpen(true); }}
-                    className="bg-brand-maroon text-brand-ivory text-xs uppercase tracking-widest px-5 py-3 font-bold flex items-center gap-2 hover:bg-brand-maroon/90 transition">
-                    <Plus className="w-4 h-4" /> {tAdmin("Add Saree")}
+                    className="bg-brand-maroon text-brand-ivory text-xs uppercase tracking-wider sm:tracking-widest font-bold flex items-center justify-center gap-1.5 sm:gap-2 hover:bg-brand-maroon/90 transition whitespace-nowrap">
+                    <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                    <span>{tAdmin("Add Saree")}</span>
                   </button>
                 </div>
               </div>
@@ -3123,287 +3129,6 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
                     >
                       <ChevronRight className="w-4 h-4" />
                     </button>
-                  </div>
-                </div>
-              )}
-              {/* Full-size Saree Image Preview Modal */}
-              {catalogPreviewSaree && (
-                <div
-                  className="fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
-                  onClick={() => setCatalogPreviewSaree(null)}
-                >
-                  <div
-                    className="relative w-full max-w-lg bg-[#FDFBF7] rounded-2xl overflow-hidden shadow-2xl border border-brand-gold/30"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <div className="relative bg-[#1C050E] flex items-center justify-center">
-                      <img
-                        src={catalogPreviewSaree.images?.[catalogPreviewImgIndex] || catalogPreviewSaree.images?.[0]}
-                        alt={catalogPreviewSaree.name}
-                        className="w-full max-h-[65svh] object-contain"
-                      />
-                      <div
-                        role="button"
-                        tabIndex={0}
-                        onClick={() => setCatalogPreviewSaree(null)}
-                        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setCatalogPreviewSaree(null); } }}
-                        aria-label="Close preview"
-                        className="absolute top-3 right-3 p-2 rounded-full bg-[#1C050E]/80 text-white hover:bg-brand-maroon transition cursor-pointer"
-                      >
-                        <X className="w-4 h-4" />
-                      </div>
-                    </div>
-                    {Array.isArray(catalogPreviewSaree.images) && catalogPreviewSaree.images.filter(Boolean).length > 1 && (
-                      <div className="flex items-center justify-center gap-2 px-4 pt-3">
-                        {catalogPreviewSaree.images.filter(Boolean).map((imgUrl: string, idx: number) => (
-                          <div
-                            key={idx}
-                            role="button"
-                            tabIndex={0}
-                            onClick={() => setCatalogPreviewImgIndex(idx)}
-                            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setCatalogPreviewImgIndex(idx); } }}
-                            className={`w-12 h-16 rounded overflow-hidden border-2 cursor-pointer transition ${
-                              catalogPreviewImgIndex === idx ? "border-brand-maroon shadow-md" : "border-transparent opacity-60 hover:opacity-100"
-                            }`}
-                          >
-                            <img src={imgUrl} alt="" className="w-full h-full object-cover" />
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                    <div className="p-4 flex items-center justify-between gap-3">
-                      <div className="min-w-0">
-                        <h3 className="font-serif text-lg font-semibold text-brand-maroon truncate">{catalogPreviewSaree.name}</h3>
-                        <div className="flex items-center gap-2 text-xs mt-0.5">
-                          <span className="font-mono font-bold text-brand-maroon">₹{Number(catalogPreviewSaree.price).toLocaleString("en-IN")}</span>
-                          <span className="text-brand-warm-gray">·</span>
-                          <span className="text-brand-warm-gray font-semibold">
-                            {(catalogPreviewSaree.stock_quantity ?? 0) <= 0
-                              ? tAdmin("Out of Stock")
-                              : (language === "hi" ? `${catalogPreviewSaree.stock_quantity} पीस` : `${catalogPreviewSaree.stock_quantity} pcs`)}
-                          </span>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const target = catalogPreviewSaree;
-                          setCatalogPreviewSaree(null);
-                          handleOpenEditSaree(target);
-                        }}
-                        className="bg-brand-maroon text-brand-ivory flex items-center gap-1.5 shrink-0"
-                      >
-                        <Edit className="w-3.5 h-3.5" />
-                        <span>{tAdmin("Edit")}</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Manage Discount Categories Modal */}
-              {isOffersModalOpen && (
-                <div
-                  className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
-                  onClick={() => setIsOffersModalOpen(false)}
-                >
-                  <div
-                    className="w-full max-w-2xl max-h-[90svh] overflow-y-auto bg-[#FDFBF7] rounded-2xl shadow-2xl border border-brand-gold/30 p-5 sm:p-6 space-y-5"
-                    onClick={e => e.stopPropagation()}
-                  >
-                    <div className="flex items-start justify-between gap-3 border-b border-brand-gold/20 pb-3">
-                      <div>
-                        <h3 className="font-serif text-2xl text-brand-maroon font-semibold">
-                          {language === "hi" ? "डिस्काउंट श्रेणियाँ प्रबंधित करें" : "Discount Categories"}
-                        </h3>
-                        <p className="text-[11px] text-brand-warm-gray mt-0.5">
-                          {language === "hi"
-                            ? "ऑफ़र बनाएं (जैसे GRWM) और जुड़ी हुई सभी साड़ियों की कीमतें अपने-आप अपडेट करें।"
-                            : "Create offer labels (e.g. GRWM) and auto-recalculate linked saree prices from their base price."}
-                        </p>
-                      </div>
-                      <div
-                        role="button"
-                        tabIndex={0}
-                        onClick={() => setIsOffersModalOpen(false)}
-                        onKeyDown={e => { if (e.key === "Enter" || e.key === " ") setIsOffersModalOpen(false); }}
-                        className="p-2 rounded-full hover:bg-brand-sand text-brand-maroon cursor-pointer"
-                        aria-label="Close"
-                      >
-                        <X className="w-4 h-4" />
-                      </div>
-                    </div>
-
-                    {!discountTableReady && (
-                      <div className="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-3 text-xs">
-                        <strong>Database setup needed:</strong> Run{" "}
-                        <code className="bg-amber-100 px-1 rounded">scripts/discount_categories.sql</code> in Supabase SQL Editor to enable saving discount categories.
-                      </div>
-                    )}
-
-                    {/* Create / Edit Form */}
-                    <form onSubmit={handleSaveOfferCategory} className="bg-[#FAF7F2] border border-brand-gold/20 rounded-xl p-4 space-y-3">
-                      <p className="text-[10px] uppercase tracking-widest font-bold text-brand-gold-dark">
-                        {editingOffer
-                          ? (language === "hi" ? "ऑफ़र श्रेणी संपादित करें" : `Edit Offer: ${editingOffer.name}`)
-                          : (language === "hi" ? "नई ऑफ़र श्रेणी जोड़ें" : "Add New Offer Category")}
-                      </p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                          <label>{language === "hi" ? "ऑफ़र नाम *" : "Offer Name *"}</label>
-                          <input
-                            type="text"
-                            required
-                            placeholder="e.g. GRWM Edit"
-                            value={offerForm.name}
-                            onChange={e => setOfferForm({ ...offerForm, name: e.target.value })}
-                          />
-                        </div>
-                        <div>
-                          <label>{language === "hi" ? "बैज लेबल *" : "Badge Label *"}</label>
-                          <input
-                            type="text"
-                            required
-                            placeholder="e.g. GRWM"
-                            value={offerForm.badge_label}
-                            onChange={e => setOfferForm({ ...offerForm, badge_label: e.target.value })}
-                          />
-                        </div>
-                        <div>
-                          <label>{language === "hi" ? "छूट प्रकार *" : "Discount Type *"}</label>
-                          <select
-                            value={offerForm.discount_type}
-                            onChange={e => setOfferForm({ ...offerForm, discount_type: e.target.value === "flat" ? "flat" : "percentage" })}
-                          >
-                            <option value="percentage">{language === "hi" ? "प्रतिशत (%)" : "Percentage (%)"}</option>
-                            <option value="flat">{language === "hi" ? "निश्चित राशि (₹)" : "Flat Amount (₹)"}</option>
-                          </select>
-                        </div>
-                        <div>
-                          <label>
-                            {offerForm.discount_type === "percentage"
-                              ? (language === "hi" ? "छूट प्रतिशत (%) *" : "Discount Value (%) *")
-                              : (language === "hi" ? "छूट राशि (₹) *" : "Discount Value (₹) *")}
-                          </label>
-                          <input
-                            type="number"
-                            required
-                            min="1"
-                            max={offerForm.discount_type === "percentage" ? "99" : undefined}
-                            step="any"
-                            placeholder={offerForm.discount_type === "percentage" ? "15" : "1000"}
-                            value={offerForm.discount_value}
-                            onChange={e => setOfferForm({ ...offerForm, discount_value: e.target.value })}
-                          />
-                        </div>
-                      </div>
-
-                      {offerForm.badge_label.trim() && Number(offerForm.discount_value) > 0 && (
-                        <div className="flex items-center gap-2 text-[11px] text-brand-warm-gray pt-1">
-                          <span>{language === "hi" ? "प्रीव्यू:" : "Badge preview:"}</span>
-                          <span className="bg-brand-maroon text-brand-ivory text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded">
-                            {formatOfferBadgeText({
-                              name: offerForm.name,
-                              badge_label: offerForm.badge_label,
-                              discount_type: offerForm.discount_type,
-                              discount_value: Number(offerForm.discount_value),
-                            })}
-                          </span>
-                        </div>
-                      )}
-
-                      <div className="flex items-center justify-end gap-2 pt-1">
-                        {editingOffer && (
-                          <button
-                            type="button"
-                            onClick={() => { setEditingOffer(null); setOfferForm({ ...emptyOfferForm }); }}
-                            className="border border-brand-gold/30 text-brand-warm-gray hover:text-brand-maroon"
-                          >
-                            {language === "hi" ? "रद्द करें" : "Cancel"}
-                          </button>
-                        )}
-                        <button
-                          type="submit"
-                          disabled={isSavingOffer}
-                          className="bg-brand-maroon text-brand-ivory font-bold uppercase tracking-wider disabled:opacity-50"
-                        >
-                          {isSavingOffer
-                            ? (language === "hi" ? "सहेजा जा रहा है..." : "Saving...")
-                            : editingOffer
-                            ? (language === "hi" ? "अपडेट और पुनः गणना करें" : "Update & Recalculate")
-                            : (language === "hi" ? "ऑफ़र जोड़ें" : "Create Offer")}
-                        </button>
-                      </div>
-                    </form>
-
-                    {/* Existing Categories List */}
-                    <div className="space-y-2">
-                      <p className="text-[10px] uppercase tracking-widest font-bold text-brand-warm-gray">
-                        {language === "hi" ? "सहेजी गई ऑफ़र श्रेणियाँ" : `Saved Categories (${dbDiscountCategories.length})`}
-                      </p>
-                      {dbDiscountCategories.length === 0 ? (
-                        <p className="text-xs text-brand-warm-gray italic py-4 text-center border border-dashed border-brand-gold/25 rounded-xl">
-                          {language === "hi"
-                            ? "अभी कोई ऑफ़र श्रेणी नहीं बनाई गई है। ऊपर से नई ऑफ़र श्रेणी बनाएं या scripts/discount_categories.sql चलाएं।"
-                            : "No discount categories yet. Create one above or run scripts/discount_categories.sql in Supabase SQL Editor."}
-                        </p>
-                      ) : (
-                        <div className="divide-y divide-brand-gold/15 border border-brand-gold/20 rounded-xl overflow-hidden bg-white">
-                          {dbDiscountCategories.map(cat => {
-                            const linkedCount = dbSarees.filter(s => s.discount_category_id === cat.id).length;
-                            return (
-                              <div key={cat.id} className="p-3 flex flex-wrap items-center justify-between gap-2">
-                                <div className="space-y-0.5 min-w-0">
-                                  <div className="flex flex-wrap items-center gap-2">
-                                    <span className="font-serif font-semibold text-sm text-brand-maroon">{cat.name}</span>
-                                    <span className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${cat.is_active ? "bg-brand-maroon text-brand-ivory" : "bg-gray-200 text-gray-600"}`}>
-                                      {formatOfferBadgeText(cat)}
-                                    </span>
-                                    {!cat.is_active && (
-                                      <span className="text-[9px] uppercase font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">Paused</span>
-                                    )}
-                                  </div>
-                                  <p className="text-[10px] text-brand-warm-gray">
-                                    {linkedCount} {language === "hi" ? "साड़ियाँ जुड़ी हैं" : `linked saree(s)`}
-                                  </p>
-                                </div>
-                                <div className="flex items-center gap-1.5">
-                                  <button
-                                    onClick={() => handleToggleOfferActive(cat)}
-                                    className="border border-brand-gold/30 text-brand-maroon hover:bg-brand-sand/50"
-                                  >
-                                    {cat.is_active ? (language === "hi" ? "रोकें" : "Pause") : (language === "hi" ? "चालू करें" : "Activate")}
-                                  </button>
-                                  <button
-                                    onClick={() => {
-                                      setEditingOffer(cat);
-                                      setOfferForm({
-                                        name: cat.name,
-                                        badge_label: cat.badge_label,
-                                        discount_type: cat.discount_type,
-                                        discount_value: String(cat.discount_value),
-                                        is_active: cat.is_active,
-                                      });
-                                    }}
-                                    className="text-brand-gold-dark hover:text-brand-maroon border border-brand-gold/25"
-                                    title={tAdmin("Edit")}
-                                  >
-                                    <Edit className="w-3.5 h-3.5" />
-                                  </button>
-                                  <button
-                                    onClick={() => handleDeleteOfferCategory(cat)}
-                                    className="text-red-600 hover:text-red-800 border border-red-200"
-                                    title={language === "hi" ? "हटाएं" : "Delete"}
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  </button>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
                   </div>
                 </div>
               )}
@@ -4230,6 +3955,296 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
           )}
         </div>
       </main>
+
+      {/* ══ MODAL: CATALOG IMAGE PREVIEW (root level so never clipped by bottom nav) ══ */}
+      {catalogPreviewSaree && (
+        <div
+          className="fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
+          onClick={() => setCatalogPreviewSaree(null)}
+        >
+          <div
+            className="relative w-full max-w-lg bg-[#FDFBF7] rounded-2xl overflow-hidden shadow-2xl border border-brand-gold/30"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="relative bg-[#1C050E] flex items-center justify-center">
+              <img
+                src={catalogPreviewSaree.images?.[catalogPreviewImgIndex] || catalogPreviewSaree.images?.[0]}
+                alt={catalogPreviewSaree.name}
+                className="w-full max-h-[65svh] object-contain"
+              />
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => setCatalogPreviewSaree(null)}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setCatalogPreviewSaree(null); } }}
+                aria-label="Close preview"
+                className="absolute top-3 right-3 p-2 rounded-full bg-[#1C050E]/80 text-white hover:bg-brand-maroon transition cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </div>
+            </div>
+            {Array.isArray(catalogPreviewSaree.images) && catalogPreviewSaree.images.filter(Boolean).length > 1 && (
+              <div className="flex items-center justify-center gap-2 px-4 pt-3">
+                {catalogPreviewSaree.images.filter(Boolean).map((imgUrl: string, idx: number) => (
+                  <div
+                    key={idx}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setCatalogPreviewImgIndex(idx)}
+                    onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setCatalogPreviewImgIndex(idx); } }}
+                    className={`w-12 h-16 rounded overflow-hidden border-2 cursor-pointer transition ${
+                      catalogPreviewImgIndex === idx ? "border-brand-maroon shadow-md" : "border-transparent opacity-60 hover:opacity-100"
+                    }`}
+                  >
+                    <img src={imgUrl} alt="" className="w-full h-full object-cover" />
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="p-4 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className="font-serif text-lg font-semibold text-brand-maroon truncate">{catalogPreviewSaree.name}</h3>
+                <div className="flex items-center gap-2 text-xs mt-0.5">
+                  <span className="font-mono font-bold text-brand-maroon">₹{Number(catalogPreviewSaree.price).toLocaleString("en-IN")}</span>
+                  <span className="text-brand-warm-gray">·</span>
+                  <span className="text-brand-warm-gray font-semibold">
+                    {(catalogPreviewSaree.stock_quantity ?? 0) <= 0
+                      ? tAdmin("Out of Stock")
+                      : (language === "hi" ? `${catalogPreviewSaree.stock_quantity} पीस` : `${catalogPreviewSaree.stock_quantity} pcs`)}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const target = catalogPreviewSaree;
+                  setCatalogPreviewSaree(null);
+                  handleOpenEditSaree(target);
+                }}
+                className="bg-brand-maroon text-brand-ivory flex items-center gap-1.5 shrink-0"
+              >
+                <Edit className="w-3.5 h-3.5" />
+                <span>{tAdmin("Edit")}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ══ MODAL: MANAGE OFFERS / DISCOUNT CATEGORIES (root level, matches Edit Saree modal) ══ */}
+      {isOffersModalOpen && (
+        <div
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-brand-maroon/40 backdrop-blur-sm"
+          onClick={() => setIsOffersModalOpen(false)}
+        >
+          <div
+            className="relative w-full max-w-2xl bg-[#FDFBF7] border-t sm:border border-brand-gold/25 rounded-t-3xl sm:rounded-lg max-h-[92vh] sm:max-h-[90vh] flex flex-col shadow-2xl animate-slide-up overflow-hidden"
+            onClick={e => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="shrink-0 p-5 sm:p-6 pb-3 sm:pb-4 border-b border-brand-gold/15">
+              <div className="w-12 h-1.5 bg-brand-gold/20 rounded-full mx-auto sm:hidden mb-3" aria-hidden="true" />
+              <div className="flex justify-between items-start gap-3">
+                <div className="min-w-0">
+                  <h3 className="font-serif text-xl text-brand-maroon leading-tight">
+                    {language === "hi" ? "डिस्काउंट श्रेणियाँ प्रबंधित करें" : "Discount Categories"}
+                  </h3>
+                  <p className="text-[11px] text-brand-warm-gray mt-0.5 leading-snug">
+                    {language === "hi"
+                      ? "ऑफ़र बनाएं (जैसे GRWM) और जुड़ी हुई सभी साड़ियों की कीमतें अपने-आप अपडेट करें।"
+                      : "Create offer labels (e.g. GRWM) and auto-recalculate linked saree prices from their base price."}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setIsOffersModalOpen(false)}
+                  className="text-brand-warm-gray hover:text-brand-maroon shrink-0"
+                  aria-label="Close"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Scrollable Body */}
+            <div
+              ref={offersModalBodyRef}
+              className="flex-1 overflow-y-auto p-5 sm:p-6 pt-4 pb-8 sm:pb-6 space-y-5 overscroll-contain"
+            >
+              {!discountTableReady && (
+                <div className="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-3 text-xs leading-relaxed">
+                  <strong>Database setup needed:</strong> Run{" "}
+                  <code className="bg-amber-100 px-1 rounded break-all">scripts/discount_categories.sql</code> in Supabase SQL Editor to enable saving discount categories.
+                </div>
+              )}
+
+              {/* Create / Edit Form */}
+              <form onSubmit={handleSaveOfferCategory} className="bg-[#FAF7F2] border border-brand-gold/20 rounded-xl p-3.5 sm:p-4 space-y-3">
+                <p className="text-[10px] uppercase tracking-widest font-bold text-brand-gold-dark">
+                  {editingOffer
+                    ? (language === "hi" ? "ऑफ़र श्रेणी संपादित करें" : `Edit Offer: ${editingOffer.name}`)
+                    : (language === "hi" ? "नई ऑफ़र श्रेणी जोड़ें" : "Add New Offer Category")}
+                </p>
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                  <div className="col-span-2 sm:col-span-1">
+                    <label>{language === "hi" ? "ऑफ़र नाम *" : "Offer Name *"}</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. GRWM Edit"
+                      value={offerForm.name}
+                      onChange={e => setOfferForm({ ...offerForm, name: e.target.value })}
+                    />
+                  </div>
+                  <div className="col-span-2 sm:col-span-1">
+                    <label>{language === "hi" ? "बैज लेबल *" : "Badge Label *"}</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. GRWM"
+                      value={offerForm.badge_label}
+                      onChange={e => setOfferForm({ ...offerForm, badge_label: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label>{language === "hi" ? "छूट प्रकार *" : "Discount Type *"}</label>
+                    <select
+                      value={offerForm.discount_type}
+                      onChange={e => setOfferForm({ ...offerForm, discount_type: e.target.value === "flat" ? "flat" : "percentage" })}
+                    >
+                      <option value="percentage">{language === "hi" ? "प्रतिशत (%)" : "Percentage (%)"}</option>
+                      <option value="flat">{language === "hi" ? "निश्चित राशि (₹)" : "Flat Amount (₹)"}</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>
+                      {offerForm.discount_type === "percentage"
+                        ? (language === "hi" ? "छूट प्रतिशत (%) *" : "Value (%) *")
+                        : (language === "hi" ? "छूट राशि (₹) *" : "Value (₹) *")}
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      min="1"
+                      max={offerForm.discount_type === "percentage" ? "99" : undefined}
+                      step="any"
+                      placeholder={offerForm.discount_type === "percentage" ? "15" : "1000"}
+                      value={offerForm.discount_value}
+                      onChange={e => setOfferForm({ ...offerForm, discount_value: e.target.value })}
+                    />
+                  </div>
+                </div>
+
+                {offerForm.badge_label.trim() && Number(offerForm.discount_value) > 0 && (
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-brand-warm-gray pt-0.5">
+                    <span>{language === "hi" ? "प्रीव्यू:" : "Badge preview:"}</span>
+                    <span className="bg-brand-maroon text-brand-ivory text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded">
+                      {formatOfferBadgeText({
+                        name: offerForm.name,
+                        badge_label: offerForm.badge_label,
+                        discount_type: offerForm.discount_type,
+                        discount_value: Number(offerForm.discount_value),
+                      })}
+                    </span>
+                  </div>
+                )}
+
+                <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-1">
+                  {editingOffer && (
+                    <button
+                      type="button"
+                      onClick={() => { setEditingOffer(null); setOfferForm({ ...emptyOfferForm }); }}
+                      className="w-full sm:w-auto border border-brand-gold/30 text-brand-warm-gray hover:text-brand-maroon"
+                    >
+                      {language === "hi" ? "रद्द करें" : "Cancel"}
+                    </button>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={isSavingOffer}
+                    className="w-full sm:w-auto bg-brand-maroon text-brand-ivory font-bold uppercase tracking-wider disabled:opacity-50"
+                  >
+                    {isSavingOffer
+                      ? (language === "hi" ? "सहेजा जा रहा है..." : "Saving...")
+                      : editingOffer
+                      ? (language === "hi" ? "अपडेट और पुनः गणना करें" : "Update & Recalculate")
+                      : (language === "hi" ? "ऑफ़र जोड़ें" : "Create Offer")}
+                  </button>
+                </div>
+              </form>
+
+              {/* Existing Categories List */}
+              <div className="space-y-2">
+                <p className="text-[10px] uppercase tracking-widest font-bold text-brand-warm-gray">
+                  {language === "hi" ? "सहेजी गई ऑफ़र श्रेणियाँ" : `Saved Categories (${dbDiscountCategories.length})`}
+                </p>
+                {dbDiscountCategories.length === 0 ? (
+                  <p className="text-xs text-brand-warm-gray italic py-4 px-3 text-center border border-dashed border-brand-gold/25 rounded-xl">
+                    {language === "hi"
+                      ? "अभी कोई ऑफ़र श्रेणी नहीं बनाई गई है। ऊपर से नई ऑफ़र श्रेणी बनाएं या scripts/discount_categories.sql चलाएं।"
+                      : "No discount categories yet. Create one above or run scripts/discount_categories.sql in Supabase SQL Editor."}
+                  </p>
+                ) : (
+                  <div className="divide-y divide-brand-gold/15 border border-brand-gold/20 rounded-xl overflow-hidden bg-white">
+                    {dbDiscountCategories.map(cat => {
+                      const linkedCount = dbSarees.filter(s => s.discount_category_id === cat.id).length;
+                      return (
+                        <div key={cat.id} className="p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                          <div className="space-y-1 min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                              <span className="font-serif font-semibold text-sm text-brand-maroon truncate">{cat.name}</span>
+                              <span className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded whitespace-nowrap ${cat.is_active ? "bg-brand-maroon text-brand-ivory" : "bg-gray-200 text-gray-600"}`}>
+                                {formatOfferBadgeText(cat)}
+                              </span>
+                              {!cat.is_active && (
+                                <span className="text-[9px] uppercase font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">Paused</span>
+                              )}
+                            </div>
+                            <p className="text-[10px] text-brand-warm-gray">
+                              {linkedCount} {language === "hi" ? "साड़ियाँ जुड़ी हैं" : "linked saree(s)"}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2 w-full sm:w-auto sm:justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-brand-gold/10">
+                            <button
+                              onClick={() => handleToggleOfferActive(cat)}
+                              className="flex-1 sm:flex-none border border-brand-gold/30 text-brand-maroon hover:bg-brand-sand/50 font-semibold"
+                            >
+                              {cat.is_active ? (language === "hi" ? "रोकें" : "Pause") : (language === "hi" ? "चालू करें" : "Activate")}
+                            </button>
+                            <button
+                              onClick={() => {
+                                setEditingOffer(cat);
+                                setOfferForm({
+                                  name: cat.name,
+                                  badge_label: cat.badge_label,
+                                  discount_type: cat.discount_type,
+                                  discount_value: String(cat.discount_value),
+                                  is_active: cat.is_active,
+                                });
+                                offersModalBodyRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+                              }}
+                              className="flex items-center justify-center text-brand-gold-dark hover:text-brand-maroon border border-brand-gold/25"
+                              title={tAdmin("Edit")}
+                            >
+                              <Edit className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              onClick={() => handleDeleteOfferCategory(cat)}
+                              className="flex items-center justify-center text-red-600 hover:text-red-800 border border-red-200"
+                              title={language === "hi" ? "हटाएं" : "Delete"}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ══ MODAL: ADD/EDIT SAREE ══════════════════════════════════════════ */}
       {isSareeModalOpen && (
